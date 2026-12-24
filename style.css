@@ -30,3 +30,34 @@ label{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mute)}
 input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
 input[type=checkbox]{width:auto}
 @media(max-width:760px){body{display:block}aside{width:auto;height:auto;position:static;padding:14px}aside p{display:none}nav{display:flex;overflow-x:auto;margin-top:8px}nav button{white-space:nowrap}aside>button{position:absolute;right:10px;top:12px}}
+
+/* Refreshed look */
+body{line-height:1.55}
+svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;padding:8px 14px;font-weight:600;font-size:14px}
+button:hover{border-color:var(--acc);filter:brightness(1.06)}
+.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent)}
+.soft{background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:transparent;color:var(--acc);padding:6px 11px;font-size:13px}
+.ib{width:32px;height:32px;padding:0;margin-left:5px;color:var(--mute)}
+.ib.del:hover{color:var(--bad);border-color:var(--bad)}
+.del:not(.ib){color:var(--bad)}
+nav button,aside>button{justify-content:flex-start;border:0;font-weight:500}
+nav button.on{box-shadow:inset 3px 0 #9ea9ff}
+.stats{background:none;border:0;gap:14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px}
+.card{border-radius:14px;padding:22px}
+.stack>.card>.row:first-child h3{margin:0;font-size:18px}
+.stack>.card>.row:first-child{padding-bottom:14px}
+.sub{padding:14px 0}
+.res{margin:6px 0 0 24px;padding:6px 6px 6px 12px;background:var(--bg);border-radius:9px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:20px;background:color-mix(in srgb,var(--act) 15%,transparent);color:var(--act);margin-right:4px}
+.card>.bar{margin:8px 0 16px}
+input,select{border-radius:9px;padding:10px}
+.end{justify-content:flex-end;margin-top:16px}
+fieldset{border:1px solid var(--line);border-radius:9px;padding:8px 12px;max-height:210px;overflow:auto;margin-bottom:8px}
+legend{font-size:13px;color:var(--mute)}
+.pick{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;margin:6px 0}
+.pick small{margin-left:auto}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc)}
+.ok{font-size:13px;color:var(--act);margin-bottom:10px}
+@media(max-width:760px){aside>button{position:absolute;font-size:0;width:auto}nav button.on{box-shadow:none}.res{margin-left:0}}

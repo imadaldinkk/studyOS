@@ -49,8 +49,11 @@ function save(){
 }
 
 /* Views */
+const ICONS={plus:'M12 5v14M5 12h14',edit:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',back:'M19 12H5M11 6l-6 6 6 6',Dashboard:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',Courses:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',Log:'M12 4a8 8 0 100 16 8 8 0 100-16zM12 8v4l3 2',Analytics:'M5 20v-8M12 20V4M19 20v-11',Data:'M5 6c0-4 14-4 14 0s-14 4-14 0v12c0 4 14 4 14 0V6M5 12c0 4 14 4 14 0',theme:'M20 14A8 8 0 1110 4a7 7 0 0010 10z'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const btn=(a,label,id='',cls='')=>`<button class="${cls}" data-a="${a}" data-id="${id}">${label}</button>`;
-const tools=(kind,id)=>btn('edit-'+kind,'Edit',id,'link')+btn('del-'+kind,'Delete',id,'link del');
+const add=(a,label,id='',cls='soft')=>btn(a,ic('plus')+label,id,cls);
+const tools=(kind,id)=>['edit','del'].map(a=>`<button class="ib ${a}" data-a="${a}-${kind}" data-id="${id}" title="${a==='del'?'Delete':'Edit'}" aria-label="${a==='del'?'Delete':'Edit'}">${ic(a)}</button>`).join('');
 const head=(t,extra='')=>`<div class="head"><h2>${t}</h2><div>${extra}</div></div>`;
 const card=(t,body)=>`<section class="card"><h3>${t}</h3>${body||'<p class="mute">Nothing here yet.</p>'}</section>`;
 const stats=a=>`<div class="stats">${a.map(([k,v])=>`<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>`;
@@ -66,14 +69,14 @@ const newest=()=>[...db.logs].sort((a,b)=>b.date.localeCompare(a.date));
 const totals=()=>[['Courses',db.courses.length],['Estimated study',hrs(sum(db.courses,courseEst))],['Actual study',hrs(sum(db.logs,l=>l.min))],['Submodules completed',progress(db.courses.flatMap(subs))+'%']];
 
 const VIEWS={
-Dashboard:()=>head('Dashboard',btn('add-log','Record study time','','pri'))+stats([...totals(),['This week',hrs(weeks(1)[0][1])]])+`<div class="grid">${card('Weekly study hours',cols(weeks(8)))}${card('Estimated and actual',versus(db.courses))}</div>`+card('Recent study activity',logTable(newest().slice(0,6))),
+Dashboard:()=>head('Dashboard',add('add-log','Record study time','','pri'))+stats([...totals(),['This week',hrs(weeks(1)[0][1])]])+`<div class="grid">${card('Weekly study hours',cols(weeks(8)))}${card('Estimated and actual',versus(db.courses))}</div>`+card('Recent study activity',logTable(newest().slice(0,6))),
 Courses(){
   const c=db.courses.find(c=>c.id===open);
-  if(c)return head(esc(c.name),btn('back','All courses')+' '+btn('add-mod','Add module',c.id,'pri'))+stats([['Term',esc(c.term)],['Estimated',hrs(courseEst(c))],['Actual',hrs(spent('cid',c.id))],['Complete',progress(subs(c))+'%']])+`<div class="stack">${c.modules.map(m=>`<section class="card"><div class="row"><h3>${esc(m.name)}</h3><span><small>${hrs(modEst(m))} estimated, ${hrs(spent('mid',m.id))} actual</small> ${btn('add-sub','Add submodule',m.id,'link')}${tools('mod',m.id)}</span></div>${m.subs.map(s=>`<div class="sub"><div class="row"><span><input type="checkbox" data-a="done" data-id="${s.id}" aria-label="Completed" ${s.done?'checked':''}> <b>${esc(s.name)}</b></span><span><small>${subEst(s)} min estimated, ${spent('sid',s.id)} actual</small> ${btn('add-res','Add resource',s.id,'link')}${tools('sub',s.id)}</span></div>${s.res.map(r=>`<div class="res row"><span>${esc(r.title)} <small>${TYPES[r.type][0]}, ${esc(r.qty)}; ${+resEst(r).toFixed(1)} min${r.type==='video'?' before rounding':''}</small></span><span>${tools('res',r.id)}</span></div>`).join('')}</div>`).join('')}</section>`).join('')||card('Modules','')}</div>`;
+  if(c)return head(esc(c.name),btn('back',ic('back')+'All courses')+' '+add('add-mod','Add module',c.id,'pri'))+stats([['Term',esc(c.term)],['Estimated',hrs(courseEst(c))],['Actual',hrs(spent('cid',c.id))],['Complete',progress(subs(c))+'%']])+`<div class="stack">${c.modules.map(m=>`<section class="card"><div class="row"><h3>${esc(m.name)}</h3><span><small>${hrs(modEst(m))} estimated, ${hrs(spent('mid',m.id))} actual</small> ${add('add-sub','Submodule',m.id)}${tools('mod',m.id)}</span></div>${m.subs.map(s=>`<div class="sub"><div class="row"><span><input type="checkbox" data-a="done" data-id="${s.id}" aria-label="Completed" ${s.done?'checked':''}> <b>${esc(s.name)}</b></span><span><small>${subEst(s)} min estimated, ${spent('sid',s.id)} actual</small> ${add('add-res','Resource',s.id)}${tools('sub',s.id)}</span></div>${s.res.map(r=>`<div class="res row"><span><span class="chip">${TYPES[r.type][0]}</span> ${esc(r.title)} <small>, ${esc(r.qty)}; ${+resEst(r).toFixed(1)} min${r.type==='video'?' before rounding':''}</small></span><span>${tools('res',r.id)}</span></div>`).join('')}</div>`).join('')}</section>`).join('')||card('Modules','')}</div>`;
   const terms=[...new Set(db.courses.map(c=>c.term))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-  return head('Courses',btn('add-course','Add course','','pri'))+(terms.map(t=>`<h3>${esc(t)}</h3><div class="grid">${db.courses.filter(c=>c.term===t).map(c=>`<section class="card"><h3>${esc(c.name)}</h3><small>${progress(subs(c))}% complete. ${hrs(spent('cid',c.id))} of ${hrs(courseEst(c))}</small>${bar(progress(subs(c)),100)}${btn('view','Open',c.id)} ${tools('course',c.id)}</section>`).join('')}</div>`).join('')||card('Start here','<p>Add your first course.</p>'));
+  return head('Courses',add('add-course','Add course','','pri'))+(terms.map(t=>`<h3>${esc(t)}</h3><div class="grid">${db.courses.filter(c=>c.term===t).map(c=>`<section class="card"><h3>${esc(c.name)}</h3><small>${progress(subs(c))}% complete. ${hrs(spent('cid',c.id))} of ${hrs(courseEst(c))}</small>${bar(progress(subs(c)),100)}${btn('view','Open course',c.id,'pri')} ${tools('course',c.id)}</section>`).join('')}</div>`).join('')||card('Start here','<p>Add your first course.</p>'));
 },
-'Study log':()=>head('Study log',btn('add-log','Record study time','','pri'))+card('All entries',logTable(newest())),
+'Study log':()=>head('Study log',add('add-log','Record study time','','pri'))+card('All entries',logTable(newest())),
 Analytics(){
   const total=sum(db.logs,l=>l.min);let at=0;
   const acts=ACT.map((a,i)=>[a,sum(db.logs.filter(l=>l.activity===a),l=>l.min),COL[i]]).filter(a=>a[1]);
@@ -83,23 +86,55 @@ Analytics(){
 Data:()=>head('Data')+card('Backup and restore',`<p>Records live only in this browser. Export a backup regularly.</p><p>${btn('export','Export JSON','','pri')} ${btn('import','Restore from JSON')}</p><p>${btn('clear-sample','Remove sample data','','del')} ${btn('wipe','Erase everything','','del')}</p>`)
 };
 function render(){
-  document.getElementById('nav').innerHTML=Object.keys(VIEWS).map(v=>btn('nav',v,v,v===view?'on':'')).join('');
+  document.getElementById('nav').innerHTML=Object.keys(VIEWS).map(v=>btn('nav',ic(v==='Study log'?'Log':v)+v,v,v===view?'on':'')).join('');
   document.getElementById('app').innerHTML=VIEWS[view]();
 }
 
-/* Forms: field = [key, label, type, options(values)] */
-function form(title,fields,values,done){
-  const d=document.getElementById('dlg'),v={...values};
+/* Split minutes across submodules by estimate; zero estimates get the average weight */
+function split(total,list){
+  const est=list.map(subEst),known=est.filter(x=>x),avg=known.length?sum(known,x=>x)/known.length:1;
+  const w=est.map(x=>x||avg),all=sum(w,x=>x),exact=w.map(x=>total*x/all),out=exact.map(Math.floor);
+  exact.map((x,i)=>[x-out[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,total-sum(out,x=>x)).forEach(([,i])=>out[i]++);
+  return out;
+}
+const picked=v=>(db.courses.find(c=>c.id===v.cid)?.modules||[]).flatMap(m=>m.subs.filter(s=>v.picks.includes(s.id)).map(s=>({m,s})));
+function preview(v){
+  const p=picked(v),total=Math.floor(+v.min||0);
+  if(!p.length)return 'Nothing ticked: the time is logged against the whole course.';
+  if(total<p.length)return p.length+' ticked. Enter the total minutes to see the split.';
+  const m=split(total,p.map(x=>x.s));
+  return 'Split: '+p.map((x,i)=>esc(x.s.name)+' '+m[i]+' min').join(', ');
+}
+/* Forms: field = [key, label, type, options(values)]. rapid = save and stay open for the next item */
+function form(title,fields,values,done,rapid){
+  const d=document.getElementById('dlg'),v={...values},added=[];
   const draw=()=>{
-    d.innerHTML=`<form><h3>${title}</h3>${fields.map(([k,label,type='text',opts])=>{
+    d.innerHTML=`<form><h3>${title}</h3>${added.length?`<p class="ok" role="status">Added ${added.length}: ${added.map(esc).join(', ')}</p>`:''}${fields.map(([k,label,type='text',opts])=>{
       let el;
+      if(type==='picks')return `<fieldset><legend>${label}</legend>${(db.courses.find(c=>c.id===v.cid)?.modules||[]).map(m=>`<b>${esc(m.name)}</b>${m.subs.map(s=>`<label class="pick"><input type="checkbox" name="pick" value="${s.id}" ${v.picks.includes(s.id)?'checked':''}>${esc(s.name)}<small>${subEst(s)} min</small></label>`).join('')}`).join('')||'<small>This course has no submodules yet.</small>'}</fieldset><p id="split" class="ok">${preview(v)}</p>`;
+      if(type==='check')return `<label class="pick"><input type="checkbox" name="${k}" ${v[k]?'checked':''}>${label}</label>`;
       if(type==='select'){const o=opts(v);if(!o.some(x=>x[0]===v[k]))v[k]=o[0]?.[0]??'';el=`<select name="${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${a===v[k]?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
       else el=`<input name="${k}" type="${type}" value="${esc(v[k])}" ${k==='notes'?'':'required'} ${k==='min'?'min="1"':''} ${k==='qty'?'pattern="\\d+(\\.\\d+)?|(\\d+:)?\\d+:[0-5]\\d" title="A number, or mm:ss for videos"':''}>`;
-      return `<label>${label}${el}</label>`}).join('')}<div class="row"><button type="button" data-a="close">Cancel</button><button class="pri">Save</button></div></form>`;
+      return `<label>${label}${el}</label>`}).join('')}${rapid?'<small>Press Enter to add and start the next one. Press Esc to close.</small>':''}<div class="row end"><button type="button" data-a="close">${rapid?'Close':'Cancel'}</button><button class="pri">${rapid?'Add and next':'Save'}</button></div></form>`;
     const f=d.querySelector('form');
-    f.oninput=e=>{v[e.target.name]=e.target.value};
-    f.onchange=e=>{v[e.target.name]=e.target.value;if(e.target.tagName==='SELECT')draw()};
-    f.onsubmit=e=>{e.preventDefault();if(v.qty!==undefined&&v.type!=='video'&&String(v.qty).includes(':'))return alert('mm:ss is only for videos.');done(v);d.close();save();render()};
+    const read=t=>{
+      if(t.name==='pick')v.picks=t.checked?[...new Set([...v.picks,t.value])]:v.picks.filter(x=>x!==t.value);
+      else v[t.name]=t.type==='checkbox'?t.checked:t.value;
+      const p=v.picks&&document.getElementById('split');if(p)p.innerHTML=preview(v);
+    };
+    f.oninput=e=>read(e.target);
+    f.onchange=e=>{read(e.target);if(e.target.tagName==='SELECT'){if(e.target.name==='cid'&&v.picks)v.picks=[];draw()}};
+    f.onsubmit=e=>{
+      e.preventDefault();
+      if(v.qty!==undefined&&v.type!=='video'&&String(v.qty).includes(':'))return alert('mm:ss is only for videos.');
+      if(done({...v})===false)return;
+      save();render();
+      if(!rapid)return d.close();
+      added.push(v.name||v.title);
+      for(const k of ['name','title','qty'])if(k in v)v[k]='';
+      if('adj' in v)v.adj=0;
+      draw();d.querySelector(v.type?'[name=title]':'[name=name]')?.focus?.();
+    };
   };
   draw();d.showModal();
 }
@@ -113,6 +148,13 @@ const FIELDS={
     ['sid','Submodule','select',v=>[['','Whole module'],...(db.courses.find(c=>c.id===v.cid)?.modules.find(m=>m.id===v.mid)?.subs||[]).map(s=>[s.id,s.name])]],
     ['activity','Activity type','select',()=>ACT.map(a=>[a,a])],['min','Duration (minutes)','number'],['notes','Notes (optional)']]
 };
+const NEWLOG=[FIELDS.log[0],FIELDS.log[1],['picks','Submodules studied (tick one or more)','picks'],...FIELDS.log.slice(4),['finish','Mark ticked submodules as completed','check']];
+function addLogs({picks,finish,...v}){
+  const p=picked({...v,picks}),total=Math.round(+v.min);
+  if(p.length>total){alert('Enter at least 1 minute per ticked submodule.');return false}
+  const mins=p.length?split(total,p.map(x=>x.s)):[total];
+  (p.length?p:[{}]).forEach(({m,s},i)=>{db.logs.push({...v,id:uid(),mid:m?.id||'',sid:s?.id||'',min:mins[i]});if(s&&finish)s.done=true});
+}
 /* Find an item and the list that holds it */
 function find(kind,id){
   const mods=db.courses.flatMap(c=>c.modules),ss=mods.flatMap(m=>m.subs);
@@ -123,13 +165,14 @@ const CHILD={mod:['course','modules'],sub:['mod','subs'],res:['sub','res']};
 function edit(kind,id,parent){
   const old=id&&find(kind,id).item;
   if(kind==='log'&&!db.courses.length)return alert('Add a course first.');
-  form((old?'Edit ':'Add ')+{course:'course',mod:'module',sub:'submodule',res:'resource',log:'study entry'}[kind],FIELDS[kind],old||{date:iso(new Date()),adj:0},v=>{
+  form((old?'Edit ':'Add ')+{course:'course',mod:'module',sub:'submodule',res:'resource',log:'study entry'}[kind],!old&&kind==='log'?NEWLOG:FIELDS[kind],old||{date:iso(new Date()),adj:0,...(kind==='log'?{picks:[]}:{})},v=>{
+    if(kind==='log'&&!old)return addLogs(v);
     if(kind==='log')v.min=+v.min;
     if(old)return Object.assign(old,v);
     const item={...v,id:uid(),...(kind==='course'?{modules:[]}:kind==='mod'?{subs:[]}:kind==='sub'?{res:[],done:false}:{})};
     const list=CHILD[kind]?find(CHILD[kind][0],parent).item[CHILD[kind][1]]:db[kind==='log'?'logs':'courses'];
     list.push(item);
-  });
+  },!old&&['mod','sub','res'].includes(kind));
 }
 function remove(kind,id){
   if(!confirm('Delete this item and everything inside it, including its study entries?'))return;
